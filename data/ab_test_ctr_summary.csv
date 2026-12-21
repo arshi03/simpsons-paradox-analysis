@@ -1,0 +1,5 @@
+Design,Device,Users,Clicks,CTR_Percent
+A,Desktop,4000,600,15.0
+A,Mobile,1000,80,8.0
+B,Desktop,1000,180,18.0
+B,Mobile,4000,400,10.0

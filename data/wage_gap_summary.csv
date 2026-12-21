@@ -1,0 +1,9 @@
+Occupation,Gender,Employees,Avg_Salary_USD
+Administration,Female,100,46000.0
+Administration,Male,50,45000.0
+Engineering,Female,200,97000.0
+Engineering,Male,300,95000.0
+Operations,Female,150,56000.0
+Operations,Male,100,55000.0
+Sales,Female,150,71500.0
+Sales,Male,150,70000.0
