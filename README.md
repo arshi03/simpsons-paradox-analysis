@@ -2,7 +2,7 @@
 
 Term project for the B.Sc. (Honours) in Data Science and Artificial Intelligence, Indian Institute of Technology Guwahati.
 
-**Author:** Arshiya Dutta (Roll Number: XXXXX)
+**Author:** Arshiya Dutta (Roll Number: 23035010681)
 
 **Interactive dashboard:** https://arshi03.github.io/simpsons-paradox-analysis/
 
