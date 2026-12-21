@@ -2,7 +2,7 @@
 
 Term project for the B.Sc. (Honours) in Data Science and Artificial Intelligence, Indian Institute of Technology Guwahati.
 
-**Author:** YOUR NAME (Roll Number: XXXXX)
+**Author:** Arshiya Dutta (Roll Number: XXXXX)
 
 **Interactive dashboard:** https://YOUR-GITHUB-USERNAME.github.io/simpsons-paradox-analysis/
 
@@ -66,7 +66,3 @@ For each case the script:
 - Bickel, P. J., Hammel, E. A., & O'Connell, J. W. (1975). Sex bias in graduate admissions: Data from Berkeley. *Science*, 187(4175), 398–404. https://doi.org/10.1126/science.187.4175.398
 - von Kügelgen, J., Gresele, L., & Schölkopf, B. (2021). Simpson's paradox in COVID-19 case fatality rates: A mediation analysis of age-related causal effects. *IEEE Transactions on Artificial Intelligence*, 2(1), 18–27. https://arxiv.org/abs/2005.07180 (Table III; original figures from the Chinese CDC and the Italian Istituto Superiore di Sanità)
 - Cases 3 and 4 use synthetic data built for this project. They are labelled as synthetic everywhere they appear.
-
-## Note on AI assistance
-
-AI tools were used to help draft code and text, as the course guidelines permit. The author reviewed, ran and understands all submitted work.
