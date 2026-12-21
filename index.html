@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simpson's Paradox Explorer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+<style>
+  :root { --blue:#2F6DB5; --orange:#E07B39; --ink:#1d2433; --muted:#5b6475; --line:#e3e7ee; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background:#f5f7fa; color:var(--ink); }
+  header { background:#1B3F6B; color:#fff; padding:28px 24px; text-align:center; }
+  header h1 { font-size:1.9rem; margin-bottom:6px; }
+  header p { opacity:.85; }
+  .wrap { max-width:1200px; margin:0 auto; padding:24px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .tabs button { border:1px solid var(--line); background:#fff; padding:10px 16px; border-radius:8px; cursor:pointer; font-size:.95rem; color:var(--ink); }
+  .tabs button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+  .card h2 { font-size:1.3rem; margin-bottom:8px; }
+  .tag { display:inline-block; font-size:.75rem; padding:3px 8px; border-radius:20px; margin-left:8px; vertical-align:middle; }
+  .real { background:#e4f3e8; color:#1e6b34; } .synth { background:#fdf0e4; color:#9a4d12; }
+  .card p { color:var(--muted); line-height:1.6; margin:6px 0; }
+  .grid { display:grid; grid-template-columns: 1fr 2fr; gap:20px; }
+  .chart { height:380px; }
+  .chart-title { font-weight:600; text-align:center; margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { background:#f0f3f8; }
+  .verdict { border-left:4px solid var(--orange); background:#fff8f2; padding:14px 16px; border-radius:6px; margin-top:12px; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:20px; }
+  @media (max-width:800px){ .grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Simpson's Paradox Explorer</h1>
+  <p>Four case studies where the overall trend reverses inside every subgroup</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+    <p><strong>Confounding variable:</strong> <span id="conf"></span></p>
+    <p><strong>Source:</strong> <span id="src"></span></p>
+  </div>
+
+  <div class="card grid">
+    <div>
+      <div class="chart-title">(a) Aggregated (pooled) data</div>
+      <div id="agg" class="chart"></div>
+    </div>
+    <div>
+      <div class="chart-title">(b) Stratified by the confounder</div>
+      <div id="strat" class="chart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Numbers behind the charts</h2>
+    <div id="table"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</div>
+
+<footer>Term Project &middot; B.Sc. (Hons) Data Science and AI &middot; IIT Guwahati &middot; All values are produced by <code>simpsons_paradox_analysis.py</code></footer>
+
+<script>
+const CASES = {
+  berkeley: {
+    tab: "UC Berkeley 1973", type: "real",
+    title: "UC Berkeley graduate admissions, Fall 1973",
+    desc: "Pooled over the six largest departments, men were admitted far more often than women. Inside the departments, women did as well or better in four of six.",
+    conf: "Department applied to. Women mostly applied to departments C to F, which admitted few applicants of either gender.",
+    src: "Bickel, Hammel & O'Connell (1975), Science 187(4175): 398-404.",
+    g1: "Men", g2: "Women", unit: "%", ylab: "Admission rate (%)",
+    agg: [44.5, 30.4],
+    cats: ["A","B","C","D","E","F"],
+    s1: [62.1, 63.0, 36.9, 33.1, 27.7, 5.9],
+    s2: [82.4, 68.0, 34.1, 34.9, 23.9, 7.0],
+    extraHead: ["Women applicants in dept (%)", "Men applicants in dept (%)"],
+    extra: [[5.9,30.7],[1.4,20.8],[32.3,12.1],[20.4,15.5],[21.4,7.1],[18.6,13.9]],
+    verdict: "Pooled gap: 14.2 points in favour of men (chi-square = 91.6, p < 0.001). After adjusting for department, the Mantel-Haenszel odds ratio is 1.11 in favour of women. The pooled gap comes from which departments people applied to, not from how each department treated them."
+  },
+  covid: {
+    tab: "COVID-19 Italy vs China", type: "real",
+    title: "COVID-19 case fatality rate: Italy (9 Mar 2020) vs China (Feb 2020)",
+    desc: "Italy's overall case fatality rate was almost double China's. Yet in every one of the nine age groups, Italy's rate was lower than or equal to China's.",
+    conf: "Age of confirmed cases. 59.6% of Italy's cases were aged 60 or over, against 31.2% in China, and fatality rises steeply with age.",
+    src: "von Kügelgen, Gresele & Schölkopf (2021), IEEE Trans. Artificial Intelligence 2(1), Table III; from China CDC (44,672 cases) and Italy's ISS bulletin of 9 March 2020.",
+    g1: "Italy", g2: "China", unit: "%", ylab: "Case fatality rate (%)",
+    agg: [4.45, 2.29],
+    cats: ["0-9","10-19","20-29","30-39","40-49","50-59","60-69","70-79","80+"],
+    s1: [0.00, 0.00, 0.00, 0.00, 0.11, 0.21, 2.52, 6.39, 13.19],
+    s2: [0.00, 0.18, 0.19, 0.24, 0.44, 1.30, 3.60, 7.96, 14.77],
+    extraHead: ["Italy cases in group (%)", "China cases in group (%)"],
+    extra: [[0.5,0.9],[1.1,1.2],[3.7,8.1],[5.9,17.0],[11.1,19.2],[18.1,22.4],[18.3,19.2],[22.2,8.8],[19.1,3.2]],
+    verdict: "Pooled: Italy 4.45% vs China 2.29%. Applying Italy's age-specific rates to China's age mix gives 1.53%, lower than China's 2.29%. Italy's higher pooled rate reflects an older set of confirmed cases."
+  },
+  ab: {
+    tab: "A/B test (UI/UX)", type: "synth",
+    title: "A/B test click-through rate on a call-to-action button",
+    desc: "Design A wins overall. Design B wins on desktop and on mobile. A traffic-allocation fault sent 80% of desktop users to A and 80% of mobile users to B.",
+    conf: "Device type. Desktop users click more in general, and Design A received most of them.",
+    src: "Synthetic data (10,000 sessions), built to illustrate the pitfall described by Kohavi, Tang & Xu (2020) and Crook et al. (2009).",
+    g1: "Design A", g2: "Design B", unit: "%", ylab: "Click-through rate (%)",
+    agg: [13.6, 11.6],
+    cats: ["Desktop","Mobile"],
+    s1: [15.0, 8.0],
+    s2: [18.0, 10.0],
+    extraHead: ["Design A users", "Design B users"],
+    extra: [[4000,1000],[1000,4000]],
+    verdict: "Pooled: A leads by 2.0 points (p = 0.003). Within devices: B leads by 3.0 points on desktop (p = 0.022) and 2.0 points on mobile (p = 0.063). Device-adjusted Mantel-Haenszel odds ratio is 1.26 in favour of B. Shipping A on the pooled result would be the wrong decision."
+  },
+  wage: {
+    tab: "Gender pay by occupation", type: "synth",
+    title: "Average salary by gender in a 1,200-person company",
+    desc: "Men earn about $6,000 more on average. Within every occupation, women earn slightly more than men.",
+    conf: "Occupation. Men are concentrated in engineering (the best-paid role); women are concentrated in operations and administration.",
+    src: "Synthetic data, with occupational sorting modelled on patterns described by Blau & Kahn (2017) and the U.S. Bureau of Labor Statistics.",
+    g1: "Men", g2: "Women", unit: "$k", ylab: "Average salary (USD thousands)",
+    agg: [77.9, 71.9],
+    cats: ["Engineering","Sales","Operations","Administration"],
+    s1: [95.0, 70.0, 55.0, 45.0],
+    s2: [97.0, 71.5, 56.0, 46.0],
+    extraHead: ["Men employed", "Women employed"],
+    extra: [[300,200],[150,150],[100,150],[50,100]],
+    verdict: "Pooled gap: $6,042 in favour of men (7.8%, p < 0.001). Controlling for occupation in a regression, the female coefficient becomes +$1,546. There is no within-role pay gap against women here; the pooled gap comes from who is in which role, which is itself an equity question."
+  }
+};
+
+const order = ["berkeley","covid","ab","wage"];
+let current = "berkeley";
+
+function fmt(v, unit){ return unit === "$k" ? "$" + v.toFixed(1) + "k" : v.toFixed(unit === "%" && v < 10 ? 2 : 1) + "%"; }
+
+function render(){
+  const c = CASES[current];
+  document.getElementById("title").innerHTML = c.title +
+    (c.type === "real" ? '<span class="tag real">Real data</span>' : '<span class="tag synth">Synthetic data</span>');
+  document.getElementById("desc").textContent = c.desc;
+  document.getElementById("conf").textContent = c.conf;
+  document.getElementById("src").textContent = c.src;
+  document.getElementById("verdict").textContent = c.verdict;
+
+  const base = { plot_bgcolor:"#fff", paper_bgcolor:"#fff", font:{family:"Segoe UI, sans-serif", size:13},
+                 margin:{t:20,b:50,l:60,r:10}, yaxis:{title:c.ylab, gridcolor:"#eceff3", rangemode:"tozero"} };
+
+  Plotly.react("agg", [{
+    x:[c.g1, c.g2], y:c.agg, type:"bar", marker:{color:["#2F6DB5","#E07B39"]},
+    text:c.agg.map(v => fmt(v, c.unit)), textposition:"outside", cliponaxis:false, width:0.55,
+    hovertemplate:"%{x}: %{text}<extra></extra>"
+  }], Object.assign({}, base, {showlegend:false, yaxis:Object.assign({}, base.yaxis, {range:[0, Math.max(...c.agg)*1.25]})}),
+  {displayModeBar:false, responsive:true});
+
+  Plotly.react("strat", [
+    {x:c.cats, y:c.s1, name:c.g1, type:"bar", marker:{color:"#2F6DB5"}},
+    {x:c.cats, y:c.s2, name:c.g2, type:"bar", marker:{color:"#E07B39"}}
+  ], Object.assign({}, base, {barmode:"group", legend:{orientation:"h", x:0, y:1.12}}),
+  {displayModeBar:false, responsive:true});
+
+  let h = "<table><tr><th>Stratum</th><th>" + c.g1 + "</th><th>" + c.g2 + "</th><th>" + c.extraHead[0] + "</th><th>" + c.extraHead[1] + "</th></tr>";
+  c.cats.forEach((k,i) => {
+    h += "<tr><td>" + k + "</td><td>" + fmt(c.s1[i], c.unit) + "</td><td>" + fmt(c.s2[i], c.unit) +
+         "</td><td>" + c.extra[i][0].toLocaleString() + "</td><td>" + c.extra[i][1].toLocaleString() + "</td></tr>";
+  });
+  h += "<tr><th>All (pooled)</th><th>" + fmt(c.agg[0], c.unit) + "</th><th>" + fmt(c.agg[1], c.unit) + "</th><th></th><th></th></tr></table>";
+  document.getElementById("table").innerHTML = h;
+
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.k === current));
+}
+
+const tabs = document.getElementById("tabs");
+order.forEach(k => {
+  const b = document.createElement("button");
+  b.textContent = CASES[k].tab; b.dataset.k = k;
+  b.onclick = () => { current = k; render(); };
+  tabs.appendChild(b);
+});
+window.addEventListener("load", render);
+</script>
+</body>
+</html>

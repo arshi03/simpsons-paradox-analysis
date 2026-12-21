@@ -1,0 +1,102 @@
+SIMPSON'S PARADOX - FULL ANALYSIS
+
+======================================================================
+CASE 1: UC BERKELEY GRADUATE ADMISSIONS (1973) - real data
+======================================================================
+Aggregate - Male:   1198/2691 = 44.5%
+Aggregate - Female: 557/1835 = 30.4%
+Aggregate gap: 14.2 percentage points in favour of men
+
+By department:
+Gender      Male  Female  Female_minus_Male  Share_of_all_women_applying_%  Share_of_all_men_applying_%  Overall_dept_admit_rate_%
+Department                                                                                                                        
+A           62.1    82.4               20.3                            5.9                         30.7                       64.4
+B           63.0    68.0                5.0                            1.4                         20.8                       63.2
+C           36.9    34.1               -2.8                           32.3                         12.1                       35.1
+D           33.1    34.9                1.8                           20.4                         15.5                       34.0
+E           27.7    23.9               -3.8                           21.4                          7.1                       25.2
+F            5.9     7.0                1.1                           18.6                         13.9                        6.4
+Departments where women's rate >= men's: 4 of 6
+
+Chi-square test on pooled table: chi2 = 91.6, p = 1.06e-21
+Crude odds ratio (women vs men):            0.54
+Mantel-Haenszel odds ratio (women vs men):  1.11  (adjusted for department)
+  saved figure: figures/figure2_berkeley_admissions.png
+
+======================================================================
+CASE 2: COVID-19 CASE FATALITY RATES, ITALY vs CHINA - real data
+======================================================================
+Aggregate - Italy: 357/8026 = 4.45%
+Aggregate - China: 1023/44672 = 2.29%
+
+By age group:
+Country    Italy  China  Italy_minus_China  Italy_case_share_%  China_case_share_%
+Age_Group                                                                         
+0-9         0.00   0.00               0.00                 0.5                 0.9
+10-19       0.00   0.18              -0.18                 1.1                 1.2
+20-29       0.00   0.19              -0.19                 3.7                 8.1
+30-39       0.00   0.24              -0.24                 5.9                17.0
+40-49       0.11   0.44              -0.33                11.1                19.2
+50-59       0.21   1.30              -1.09                18.1                22.4
+60-69       2.52   3.60              -1.08                18.3                19.2
+70-79       6.39   7.96              -1.57                22.2                 8.8
+80+        13.19  14.77              -1.58                19.1                 3.2
+Age groups where Italy's CFR <= China's: 9 of 9
+Share of cases aged 60+: Italy 59.6%, China 31.2%
+Italy CFR standardised to China's case age-mix: 1.53% (vs China's 2.29%)
+Chi-square test on pooled table: chi2 = 123.4, p = 1.14e-28
+  saved figure: figures/figure3_covid_cfr.png
+
+======================================================================
+CASE 3: A/B TEST CLICK-THROUGH RATES - synthetic data
+======================================================================
+Aggregate - Design A: 680/5000 = 13.6%
+Aggregate - Design B: 580/5000 = 11.6%
+
+By device:
+Design      A     B  B_minus_A
+Device                        
+Desktop  15.0  18.0        3.0
+Mobile    8.0  10.0        2.0
+
+Traffic mix (users):
+Device  Desktop  Mobile
+Design                 
+A          4000    1000
+B          1000    4000
+
+Chi-square test on pooled table: chi2 = 8.9, p = 0.0029
+  Desktop: B vs A chi2 = 5.24, p = 0.0220
+  Mobile: B vs A chi2 = 3.46, p = 0.0629
+Crude odds ratio (B vs A):           0.83
+Mantel-Haenszel odds ratio (B vs A): 1.26  (adjusted for device)
+  saved figure: figures/figure4_ab_testing.png
+
+======================================================================
+CASE 4: GENDER PAY BY OCCUPATION - synthetic data
+======================================================================
+Employees: 1200 (600 men, 600 women)
+Aggregate - Men:   $77,917
+Aggregate - Women: $71,875
+Aggregate gap: $6,042 (7.8% of men's average)
+
+By occupation:
+Gender             Male   Female  Female_minus_Male  Women_%_of_occupation
+Occupation                                                                
+Engineering     95000.0  97000.0             2000.0                   40.0
+Sales           70000.0  71500.0             1500.0                   50.0
+Operations      55000.0  56000.0             1000.0                   60.0
+Administration  45000.0  46000.0             1000.0                   66.7
+
+Welch t-test, pooled (men vs women): t = 5.19, p = 2.41e-07
+  Engineering     women vs men: t = 2.73, p = 0.0065
+  Sales           women vs men: t = 2.16, p = 0.0317
+  Operations      women vs men: t = 1.54, p = 0.1244
+  Administration  women vs men: t = 1.43, p = 0.1556
+Regression, Female coefficient without occupation: $-6,042
+Regression, Female coefficient controlling for occupation: $1,546 (SE $387)
+  saved figure: figures/figure5_wage_gap.png
+
+======================================================================
+  saved figure: figures/figure1_workflow.png
+Done. CSVs are in data/, figures are in figures/.
