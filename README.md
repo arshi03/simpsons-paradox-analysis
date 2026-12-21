@@ -4,7 +4,7 @@ Term project for the B.Sc. (Honours) in Data Science and Artificial Intelligence
 
 **Author:** Arshiya Dutta (Roll Number: XXXXX)
 
-**Interactive dashboard:** https://YOUR-GITHUB-USERNAME.github.io/simpsons-paradox-analysis/
+**Interactive dashboard:** https://arshi03.github.io/simpsons-paradox-analysis/
 
 ## What this project shows
 
